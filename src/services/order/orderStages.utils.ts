@@ -1,14 +1,6 @@
 import type { Order, OrderStage, StageProgress } from './order.models';
 import { summarizeItems } from './order.utils';
 
-function getMatchedProgress({ matching, shipping }: Order): StageProgress {
-  if (matching !== 'done') {
-    return 'upcoming';
-  }
-
-  return shipping === 'notStarted' ? 'current' : 'done';
-}
-
 /** Шкала обработки. Во время подбора часть товаров может уже собираться или быть отгружена, тогда активны два этапа. */
 export function getOrderStages(order: Order): readonly OrderStage[] {
   const { matching, shipping, items, invoice } = order;
@@ -30,7 +22,7 @@ export function getOrderStages(order: Order): readonly OrderStage[] {
   return [
     { id: 'received', progress: matching === 'notStarted' ? 'current' : 'done' },
     { id: 'matching', progress: matchingProgress[matching], itemCount: pendingCount },
-    { id: 'matched', progress: getMatchedProgress(order) },
+    { id: 'matched', progress: matching === 'done' ? 'done' : 'upcoming' },
     { id: 'preparing', progress: preparingProgress[shipping], itemCount: invoiceCount },
     {
       id: 'shipped',

@@ -6,6 +6,7 @@ import type {
   OrderItem,
   OrderItemData,
   OrderSummary,
+  PaymentStatus,
   UnpricedItem
 } from './order.models';
 
@@ -57,21 +58,24 @@ function getMatchingStatus({ matchedCount, pendingItems }: OrderSummary): Matchi
   return matchedCount > 0 ? 'inProgress' : 'notStarted';
 }
 
+const PAYMENT_STATUSES: Record<OrderData['paymentStatus'], PaymentStatus> = {
+  unpaid: 'awaiting',
+  paid: 'paid'
+};
+
 /** Переводит данные учётной системы в заявку для покупателя. Отгрузки в учебных данных нет. */
 export function toOrder(data: OrderData): Order {
   const items = data.items.map(toOrderItem);
+  const itemIds = items.filter(item => item.status === 'matched').map(item => item.id);
+  const issued = itemIds.length > 0;
 
   return {
     number: data.number,
     matching: getMatchingStatus(summarizeItems(items)),
-    paymentStatus: data.paymentStatus === 'paid' ? 'paid' : 'awaiting',
+    paymentStatus: issued ? PAYMENT_STATUSES[data.paymentStatus] : 'notIssued',
     shipping: 'notStarted',
     payer: data.payer,
-    invoice: {
-      ...data.invoice,
-      totalKopecks: data.totalKopecks,
-      itemIds: items.filter(item => item.status === 'matched').map(item => item.id)
-    },
+    invoice: issued ? { ...data.invoice, totalKopecks: data.totalKopecks, itemIds } : undefined,
     items
   };
 }

@@ -23,11 +23,7 @@ const PROGRESS_TITLES: Record<StageProgress, string> = {
   upcoming: 'Впереди'
 };
 
-function getProgressText({ id, progress, itemCount }: OrderStage, order: Order): string {
-  if (id === 'matched' && progress === 'current' && order.paymentStatus === 'awaiting') {
-    return 'Ждём оплату';
-  }
-
+function getProgressText({ progress, itemCount }: OrderStage): string {
   const title = PROGRESS_TITLES[progress];
 
   return itemCount === undefined || progress === 'upcoming' ? title : `${title}: ${formatPositions(itemCount)}`;
@@ -50,7 +46,7 @@ export const OrderStages: FC<OrderStagesProps> = ({ order }) => (
           key={stage.id}
         >
           <span className={cnOrderStages('Name')}>{STAGE_TITLES[stage.id]}</span>
-          <span className={cnOrderStages('Progress')}>{getProgressText(stage, order)}</span>
+          <span className={cnOrderStages('Progress')}>{getProgressText(stage)}</span>
         </li>
       ))}
     </ol>

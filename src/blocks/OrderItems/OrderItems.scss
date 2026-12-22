@@ -238,6 +238,10 @@
         grid-area: explanation;
 
         padding-right: 0;
+
+        &:empty {
+          display: none;
+        }
       }
     }
   }
@@ -269,6 +273,12 @@
 
   &-Unpriced {
     font-weight: 600;
+
+    &_queued {
+      color: var(--color-text-muted);
+
+      font-weight: 400;
+    }
 
     &_pending {
       color: var(--color-pending);

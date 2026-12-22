@@ -4,7 +4,7 @@ import { cn } from '@bem-react/classname';
 import { type ChangeEvent, type FC, useCallback } from 'react';
 
 import { DEMO_PATHS, type DemoScenario } from '../../services/demo/demo.models';
-import { findScenario, getSiblingScenario } from '../../services/demo/demo.utils';
+import { findScenario, getPathOptions, getSiblingScenario } from '../../services/demo/demo.utils';
 
 const cnDemoPanel = cn('DemoPanel');
 
@@ -55,9 +55,9 @@ export const DemoPanel: FC<DemoPanelProps> = ({ scenario, onChange }) => {
           <select className={cnDemoPanel('Select')} id='demo-scenario' onChange={handleSelect} value={scenario.id}>
             {DEMO_PATHS.map(path => (
               <optgroup key={path.title} label={path.title}>
-                {path.scenarios.map(({ id, title }, position) => (
+                {getPathOptions(path).map(({ scenario: { id, title }, position }) => (
                   <option key={id} value={id}>
-                    {position + 1}. {title}
+                    {position}. {title}
                   </option>
                 ))}
               </optgroup>

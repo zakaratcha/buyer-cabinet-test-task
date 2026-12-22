@@ -3,16 +3,26 @@ import './OrderItems.scss';
 import { cn } from '@bem-react/classname';
 import type { FC } from 'react';
 
-import type { Offer, Order, UnpricedItem } from '../../services/order/order.models';
+import type { MatchingStatus, Offer, Order, UnpricedItem } from '../../services/order/order.models';
 import { summarizeItems } from '../../services/order/order.utils';
 import { formatMoney, formatPositions, formatProductName, formatShippingEta } from '../../services/util/format.utils';
 
 const cnOrderItems = cn('OrderItems');
 
-const UNPRICED_TEXTS: Record<UnpricedItem['status'], { readonly title: string; readonly text: string }> = {
+type UnpricedState = 'queued' | UnpricedItem['status'];
+
+const UNPRICED_TEXTS: Record<UnpricedState, { readonly title: string; readonly text?: string }> = {
+  queued: { title: 'Ждёт подбора' },
   pending: { title: 'Подбираем товар', text: 'Цена и срок появятся, когда найдём подходящий вариант' },
-  unavailable: { title: 'Не удалось подобрать', text: 'В счёт и итог не входит' }
+  unavailable: {
+    title: 'Не удалось подобрать',
+    text: 'В счёт не входит. Можно купить отдельно или заказать новой заявкой'
+  }
 };
+
+function getUnpricedState(item: UnpricedItem, matching: MatchingStatus): UnpricedState {
+  return matching === 'notStarted' ? 'queued' : item.status;
+}
 
 function getShippingText(offer: Offer, shipped: boolean): string {
   if (shipped) {
@@ -28,7 +38,7 @@ type OrderItemsProps = {
 
 /** Роли указаны явно: на телефоне строки становятся карточками, и без ролей браузер перестаёт считать их таблицей. */
 export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
-  const { invoice, items, shipping } = order;
+  const { invoice, items, matching, shipping } = order;
   const { matchedCount, pendingItems, totalCount, totalKopecks } = summarizeItems(items);
 
   return (
@@ -38,7 +48,9 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
           Товары
         </h2>
         <span className={cnOrderItems('Count')}>
-          Подобрано {matchedCount} из {totalCount}
+          {matching === 'notStarted'
+            ? 'Цены и сроки появятся, когда подберём товары'
+            : `Подобрано ${matchedCount} из ${totalCount}`}
         </span>
       </div>
       <table aria-labelledby='items-title' className={cnOrderItems('Table')} role='table'>
@@ -63,7 +75,7 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
               Сумма
             </th>
             <th className={cnOrderItems('HeadCell')} role='columnheader' scope='col'>
-              Срок отгрузки
+              Отгрузка
             </th>
           </tr>
         </thead>
@@ -92,8 +104,8 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                     <span className={cnOrderItems('Hint')}>Артикул {item.offer.sku}</span>
                   </>
                 ) : (
-                  <span className={cnOrderItems('Unpriced', { [item.status]: true })}>
-                    {UNPRICED_TEXTS[item.status].title}
+                  <span className={cnOrderItems('Unpriced', { [getUnpricedState(item, matching)]: true })}>
+                    {UNPRICED_TEXTS[getUnpricedState(item, matching)].title}
                   </span>
                 )}
               </td>
@@ -112,13 +124,13 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                     {formatMoney(item.offer.lineTotalKopecks)}
                   </td>
                   <td className={cnOrderItems('Cell', { shipping: true })} role='cell'>
-                    <span className={cnOrderItems('Label')}>Срок отгрузки</span>
+                    <span className={cnOrderItems('Label')}>Отгрузка</span>
                     {getShippingText(item.offer, shipping === 'shipped' && invoice?.itemIds.includes(item.id) === true)}
                   </td>
                 </>
               ) : (
                 <td className={cnOrderItems('Cell', { explanation: true })} colSpan={3} role='cell'>
-                  {UNPRICED_TEXTS[item.status].text}
+                  {UNPRICED_TEXTS[getUnpricedState(item, matching)].text}
                 </td>
               )}
             </tr>

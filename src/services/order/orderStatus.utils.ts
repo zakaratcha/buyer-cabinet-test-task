@@ -54,15 +54,23 @@ function describeMissing(count: number): string {
   return `Для ${formatPositions(count, 'genitive')} товар не нашли, в счёт ${pluralize(count, ['она не входит', 'они не входят', 'они не входят'])}.`;
 }
 
+/** Чтобы ненайденная позиция не оставалась тупиком. */
+function describeMissingAction(count: number): string {
+  const missing = pluralize(count, ['Недостающий товар', 'Недостающие товары', 'Недостающие товары']);
+
+  return `${missing} можно купить отдельно или заказать новой заявкой.`;
+}
+
 function describeMatched(order: Order, summary: OrderSummary): OrderStatusText {
   const invoiced = formatPositions(order.invoice?.itemIds.length ?? 0, 'accusative');
-  const missing = describeMissing(summary.unavailableItems.length);
+  const missingCount = summary.unavailableItems.length;
+  const missing = describeMissing(missingCount);
 
   if (order.shipping === 'shipped') {
     return {
       title: 'Заказ отгружен',
       description: `Отгрузили ${invoiced}. ${missing} Заявка выполнена.`,
-      next: 'Больше шагов нет. Заявка и счёт останутся здесь.'
+      next: missingCount > 0 ? describeMissingAction(missingCount) : 'Больше шагов нет. Заявка и счёт останутся здесь.'
     };
   }
 

@@ -1,5 +1,5 @@
 import type { MatchingStatus, Order, OrderItem } from '../order/order.models';
-import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS, type DemoScenario } from './demo.models';
+import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS, type DemoPath, type DemoScenario } from './demo.models';
 
 const SCENARIO_PARAM = 'state';
 
@@ -35,11 +35,25 @@ export function findScenario(id: string | null): DemoScenario {
   return DEMO_SCENARIOS.find(scenario => scenario.id === id) ?? DEFAULT_SCENARIO;
 }
 
-/** Соседнее состояние того же пути. Между путями перехода нет: там оплата «откатилась» бы назад. */
+/** Соседнее состояние того же пути. Для общих состояний это первый путь. */
 export function getSiblingScenario(id: string, offset: -1 | 1): DemoScenario | undefined {
   const scenarios = DEMO_PATHS.find(path => path.scenarios.some(scenario => scenario.id === id))?.scenarios ?? [];
 
   return scenarios[scenarios.findIndex(scenario => scenario.id === id) + offset];
+}
+
+export type DemoOption = {
+  readonly scenario: DemoScenario;
+  readonly position: number;
+};
+
+/** Пункты списка для пути. Общее состояние показываем один раз, но номер каждого берём из полного пути. */
+export function getPathOptions(path: DemoPath): readonly DemoOption[] {
+  const previousPaths = DEMO_PATHS.slice(0, DEMO_PATHS.indexOf(path));
+
+  return path.scenarios
+    .map((scenario, index) => ({ scenario, position: index + 1 }))
+    .filter(({ scenario }) => !previousPaths.some(({ scenarios }) => scenarios.includes(scenario)));
 }
 
 /** Учебный PDF один. Предупреждаем, когда его текст расходится с выбранным состоянием. */

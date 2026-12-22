@@ -5,6 +5,7 @@ import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS } from '../demo/demo.model
 import {
   applyScenario,
   findScenario,
+  getPathOptions,
   getScenarioFromSearch,
   getScenarioSearch,
   getSiblingScenario
@@ -59,6 +60,14 @@ describe('учебные данные', () => {
     expect(getOrder(DEFAULT_SCENARIO.id)).toEqual(toOrder(getData()));
   });
 
+  it('пока ничего не подобрано, счёта нет', () => {
+    const data = getData();
+    const order = toOrder({ ...data, items: data.items.filter(item => item.status === 'pending') });
+
+    expect(order.invoice).toBeUndefined();
+    expect(order.paymentStatus).toBe('notIssued');
+  });
+
   it('подобранная позиция без цены не проходит проверку формата', () => {
     const [first, ...rest] = getData().items;
 
@@ -88,10 +97,22 @@ describe('сценарии демонстрации', () => {
     expect(steps).toEqual(steps.toSorted((a, b) => a - b));
   });
 
-  it('стрелки не переводят из одного пути в другой', () => {
+  it('второй путь продолжает общее начало и приходит к общему концу', () => {
+    expect(getSiblingScenario('matched', -1)).toBe(DEFAULT_SCENARIO);
+    expect(getSiblingScenario('preparing', 1)?.id).toBe('shipped');
+    expect(getSiblingScenario('received', -1)).toBeUndefined();
     expect(getSiblingScenario('shipped', 1)).toBeUndefined();
-    expect(getSiblingScenario('matched', -1)).toBeUndefined();
-    expect(getSiblingScenario('received', 1)).toBe(DEFAULT_SCENARIO);
+  });
+
+  it('каждое состояние есть в списке один раз, номер взят из полного пути', () => {
+    const options = DEMO_PATHS.map(path =>
+      getPathOptions(path).map(({ scenario, position }) => `${position} ${scenario.id}`)
+    );
+
+    expect(options).toEqual([
+      ['1 received', '2 matching', '3 matching-paid', '4 matching-shipped', '5 shipped'],
+      ['3 matched', '4 preparing']
+    ]);
   });
 
   it.each(DEMO_SCENARIOS)('$id: действие требуется, только когда счёт ждёт оплаты', scenario => {
@@ -113,7 +134,7 @@ describe('шкала обработки', () => {
     ['matching', ['done', 'current', 'upcoming', 'upcoming', 'upcoming']],
     ['matching-paid', ['done', 'current 1', 'upcoming', 'current 9', 'upcoming']],
     ['matching-shipped', ['done', 'current 1', 'upcoming', 'done 9', 'done 9']],
-    ['matched', ['done', 'done', 'current', 'upcoming', 'upcoming']],
+    ['matched', ['done', 'done', 'done', 'upcoming', 'upcoming']],
     ['preparing', ['done', 'done', 'done', 'current', 'upcoming']],
     ['shipped', ['done', 'done', 'done', 'done', 'done']]
   ])('%s', (id, expected) => {
