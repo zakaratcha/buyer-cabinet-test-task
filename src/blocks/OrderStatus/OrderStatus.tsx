@@ -31,8 +31,7 @@ export const OrderStatus: FC<OrderStatusProps> = ({ order }) => {
                 Товар не подходит? Не оплачивайте счёт, напишите менеджеру:{' '}
                 <a className={cnOrderStatus('Link')} href={`mailto:${SUPPLIER.managerEmail}`}>
                   {SUPPLIER.managerEmail}
-                </a>{' '}
-                (учебный адрес).
+                </a>
               </dd>
             )}
           </div>

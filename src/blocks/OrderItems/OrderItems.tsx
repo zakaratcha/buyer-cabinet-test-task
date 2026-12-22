@@ -114,9 +114,6 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                   <>
                     <span className={cnOrderItems('Offer')}>{formatProductName(item.offer.name)}</span>
                     <span className={cnOrderItems('Hint')}>Артикул {item.offer.sku}</span>
-                    {item.offer.note !== undefined && (
-                      <span className={cnOrderItems('OfferNote')}>{item.offer.note}</span>
-                    )}
                   </>
                 ) : (
                   <span className={cnOrderItems('Unpriced', { [getUnpricedState(item, matching)]: true })}>

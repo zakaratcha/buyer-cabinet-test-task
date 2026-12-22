@@ -23,20 +23,19 @@ export type DemoPath = {
   readonly scenarios: readonly DemoScenario[];
 };
 
-/** Цены на десятую позицию в учебных данных нет. Эта придумана для демонстрации и подписана на странице. */
+/** Цены на десятую позицию в учебных данных нет. Эта придумана для демонстрации, об этом сказано в README. */
 export const DEMO_OFFER: Offer = {
   name: 'Тройник ПВХ для наружной канализации DN160/110, 45°',
   sku: 'DEMO-010',
   unitPriceKopecks: 145_000,
   lineTotalKopecks: 580_000,
-  shippingEta: '5-7 рабочих дней после оплаты',
-  note: 'Цена условная, для демонстрации'
+  shippingEta: '5-7 рабочих дней после оплаты'
 };
 
 export const DEMO_INVOICE = {
   number: 'DEMO-853933-2',
   url: '/demo/invoice-demo-2.pdf',
-  note: 'Учебный счёт с условной ценой. Не для реальных платежей.'
+  note: 'Учебный счёт. Не для реальных платежей.'
 };
 
 const RECEIVED: DemoScenario = {

@@ -56,7 +56,6 @@ export type Offer = {
   readonly unitPriceKopecks: number;
   readonly lineTotalKopecks: number;
   readonly shippingEta?: string;
-  readonly note?: string;
 };
 
 type OrderItemBase = {

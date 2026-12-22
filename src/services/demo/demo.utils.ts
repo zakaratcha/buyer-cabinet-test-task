@@ -12,8 +12,6 @@ import {
 } from './demo.models';
 
 const SCENARIO_PARAM = 'state';
-const INVOICE_WARNING =
-  'В прототипе этот PDF один на все состояния: в нём счёт не оплачен, а позиция 10 ещё в подборе.';
 
 function applyMatching(item: OrderItem, matching: DemoMatching): OrderItem {
   const { id, clientName, quantity, unit } = item;
@@ -30,11 +28,6 @@ function applyMatching(item: OrderItem, matching: DemoMatching): OrderItem {
   return matching === 'found' ? { ...base, status: 'matched', offer: DEMO_OFFER } : { ...base, status: 'unavailable' };
 }
 
-/** Учебный PDF не меняется. Предупреждаем, когда его текст расходится с выбранным состоянием. */
-function getInvoiceNote(note: string, scenario: DemoScenario): string {
-  return scenario === DEFAULT_SCENARIO ? note : `${note} ${INVOICE_WARNING}`;
-}
-
 function getInvoices(order: Order, scenario: DemoScenario): readonly Invoice[] {
   const [firstStatus, secondStatus] = scenario.invoices;
   if (firstStatus === undefined) {
@@ -43,8 +36,7 @@ function getInvoices(order: Order, scenario: DemoScenario): readonly Invoice[] {
 
   const invoices = order.invoices.map(invoice => ({
     ...invoice,
-    status: firstStatus,
-    note: getInvoiceNote(invoice.note, scenario)
+    status: firstStatus
   }));
   if (secondStatus === undefined) {
     return invoices;
