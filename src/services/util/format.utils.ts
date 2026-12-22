@@ -32,6 +32,11 @@ export function formatPositions(count: number, grammaticalCase: keyof typeof POS
   return `${count}${NBSP}${pluralize(count, POSITION_FORMS[grammaticalCase])}`;
 }
 
+/** «3 м» и «3000 мм» не разрываются при переносе строки. */
+export function formatProductName(name: string): string {
+  return name.replaceAll(/(\d)\s+(мм|м)(?=$|[\s,])/g, `$1${NBSP}$2`);
+}
+
 /** «2-3 рабочих дня» → «2–3 рабочих дня»: диапазон с тире и без переноса внутри. */
 export function formatShippingEta(eta: string): string {
   return eta.replace(/(\d+)\s*-\s*(\d+)\s+/, `$1–$2${NBSP}`);

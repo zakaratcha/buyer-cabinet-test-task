@@ -21,7 +21,7 @@ export type Payer = {
   readonly note: string;
 };
 
-export type Invoice = {
+export type InvoiceData = {
   readonly number: string;
   readonly url: string;
   readonly note: string;
@@ -29,10 +29,17 @@ export type Invoice = {
 
 export type OrderData = {
   readonly number: string;
+  readonly paymentStatus: 'unpaid' | 'paid';
   readonly totalKopecks: number;
   readonly payer: Payer;
-  readonly invoice: Invoice;
+  readonly invoice: InvoiceData;
   readonly items: readonly OrderItemData[];
+};
+
+/** Счёт хранит свою сумму и состав: если в заявке что-то изменится, выставленный счёт останется прежним. */
+export type Invoice = InvoiceData & {
+  readonly totalKopecks: number;
+  readonly itemIds: readonly number[];
 };
 
 /** Предложение поставщика: у подобранной позиции известны и товар, и цена. */
@@ -58,20 +65,36 @@ export type UnpricedItem = OrderItemBase & { readonly status: 'pending' | 'unava
 
 export type OrderItem = MatchedItem | UnpricedItem;
 
-/** Этапы обработки заявки по порядку. Оплата сюда не входит. */
-export const PROCESSING_STAGES = ['received', 'matching', 'matched', 'preparing', 'shipped'] as const;
-
-export type ProcessingStage = (typeof PROCESSING_STAGES)[number];
+/**
+ * Подбор, оплата и отгрузка идут независимо: оплаченные товары можно отгружать, пока остальные ещё подбираются.
+ * Этапы на шкале вычисляются из этих трёх значений.
+ */
+export type MatchingStatus = 'notStarted' | 'inProgress' | 'done';
 
 export type PaymentStatus = 'notIssued' | 'awaiting' | 'paid';
 
+export type ShippingStatus = 'notStarted' | 'preparing' | 'shipped';
+
 export type Order = {
   readonly number: string;
-  readonly stage: ProcessingStage;
+  readonly matching: MatchingStatus;
   readonly paymentStatus: PaymentStatus;
+  readonly shipping: ShippingStatus;
   readonly payer: Payer;
-  readonly invoice: Invoice;
+  /** Нет значения — счёт ещё не выставлен. */
+  readonly invoice?: Invoice;
   readonly items: readonly OrderItem[];
+};
+
+export type ProcessingStage = 'received' | 'matching' | 'matched' | 'preparing' | 'shipped';
+
+export type StageProgress = 'done' | 'current' | 'upcoming';
+
+export type OrderStage = {
+  readonly id: ProcessingStage;
+  readonly progress: StageProgress;
+  /** Сколько позиций на этапе. Указываем, только когда товары одной заявки находятся на разных этапах. */
+  readonly itemCount?: number;
 };
 
 export type OrderSummary = {

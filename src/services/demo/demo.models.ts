@@ -1,64 +1,87 @@
-import type { PaymentStatus, ProcessingStage } from '../order/order.models';
+import type { MatchingStatus, PaymentStatus, ShippingStatus } from '../order/order.models';
 
 /**
- * Что показать в списке товаров:
- * - `none` — подбор ещё не начат;
- * - `current` — как в учебных данных, 9 из 10;
- * - `closed` — подбор закончен, неподобранное не нашли.
+ * `matching` определяет и список товаров:
+ * - `notStarted` — ни одного предложения;
+ * - `inProgress` — как в учебных данных, 9 из 10;
+ * - `done` — оставшееся не нашли.
  */
-export type DemoMatching = 'none' | 'current' | 'closed';
-
 export type DemoScenario = {
   readonly id: string;
   readonly title: string;
-  readonly stage: ProcessingStage;
+  readonly matching: MatchingStatus;
   readonly paymentStatus: PaymentStatus;
-  readonly matching: DemoMatching;
+  readonly shipping: ShippingStatus;
+};
+
+/** Состояния внутри пути идут по порядку, одно следует из другого. */
+export type DemoPath = {
+  readonly title: string;
+  readonly scenarios: readonly DemoScenario[];
 };
 
 export const DEFAULT_SCENARIO: DemoScenario = {
   id: 'matching',
   title: 'Подобрано 9 из 10, счёт ждёт оплаты',
-  stage: 'matching',
+  matching: 'inProgress',
   paymentStatus: 'awaiting',
-  matching: 'current'
+  shipping: 'notStarted'
 };
 
-export const DEMO_SCENARIOS: readonly DemoScenario[] = [
+export const DEMO_PATHS: readonly DemoPath[] = [
   {
-    id: 'received',
-    title: 'Заявка принята, подбор не начат',
-    stage: 'received',
-    paymentStatus: 'notIssued',
-    matching: 'none'
+    title: 'Счёт оплатили сразу, не дожидаясь десятой позиции',
+    scenarios: [
+      {
+        id: 'received',
+        title: 'Заявка принята, подбор не начат',
+        matching: 'notStarted',
+        paymentStatus: 'notIssued',
+        shipping: 'notStarted'
+      },
+      DEFAULT_SCENARIO,
+      {
+        id: 'matching-paid',
+        title: 'Счёт оплачен: 9 собираем, одну ищем',
+        matching: 'inProgress',
+        paymentStatus: 'paid',
+        shipping: 'preparing'
+      },
+      {
+        id: 'matching-shipped',
+        title: 'Оплаченное отгрузили, одну ещё ищем',
+        matching: 'inProgress',
+        paymentStatus: 'paid',
+        shipping: 'shipped'
+      },
+      {
+        id: 'shipped',
+        title: 'Подбор завершён, заказ отгружен',
+        matching: 'done',
+        paymentStatus: 'paid',
+        shipping: 'shipped'
+      }
+    ]
   },
-  DEFAULT_SCENARIO,
   {
-    id: 'matching-paid',
-    title: 'Счёт оплачен, подбор продолжается',
-    stage: 'matching',
-    paymentStatus: 'paid',
-    matching: 'current'
-  },
-  {
-    id: 'matched',
-    title: 'Подбор завершён, счёт ждёт оплаты',
-    stage: 'matched',
-    paymentStatus: 'awaiting',
-    matching: 'closed'
-  },
-  {
-    id: 'preparing',
-    title: 'Оплачено, готовим к отгрузке',
-    stage: 'preparing',
-    paymentStatus: 'paid',
-    matching: 'closed'
-  },
-  {
-    id: 'shipped',
-    title: 'Заказ отгружен',
-    stage: 'shipped',
-    paymentStatus: 'paid',
-    matching: 'closed'
+    title: 'Счёт оплатили после завершения подбора',
+    scenarios: [
+      {
+        id: 'matched',
+        title: 'Подбор завершён, счёт ждёт оплаты',
+        matching: 'done',
+        paymentStatus: 'awaiting',
+        shipping: 'notStarted'
+      },
+      {
+        id: 'preparing',
+        title: 'Оплачено, готовим к отгрузке',
+        matching: 'done',
+        paymentStatus: 'paid',
+        shipping: 'preparing'
+      }
+    ]
   }
 ];
+
+export const DEMO_SCENARIOS: readonly DemoScenario[] = DEMO_PATHS.flatMap(path => path.scenarios);

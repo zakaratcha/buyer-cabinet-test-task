@@ -5,8 +5,14 @@ import { observer, useLocalObservable } from 'mobx-react-lite';
 import { type FC, useCallback, useEffect } from 'react';
 
 import type { DemoScenario } from '../../services/demo/demo.models';
-import { applyScenario, findScenario, getScenarioFromSearch, getScenarioSearch } from '../../services/demo/demo.utils';
-import type { Order, OrderData } from '../../services/order/order.models';
+import {
+  applyScenario,
+  findScenario,
+  getInvoiceWarning,
+  getScenarioFromSearch,
+  getScenarioSearch
+} from '../../services/demo/demo.utils';
+import type { Order } from '../../services/order/order.models';
 import { loadOrder } from '../../services/order/order.service';
 import { Button } from '../Button/Button';
 import { DemoPanel } from '../DemoPanel/DemoPanel';
@@ -21,13 +27,13 @@ import { Payer } from '../Payer/Payer';
 const cnOrderPage = cn('OrderPage');
 
 type OrderPageState = {
-  data?: OrderData;
+  data?: Order;
   failed: boolean;
   attempt: number;
   scenarioId: string;
   readonly scenario: DemoScenario;
   readonly order?: Order;
-  setData(data: OrderData): void;
+  setData(data: Order): void;
   setFailed(): void;
   retry(): void;
   setScenario(scenario: DemoScenario): void;
@@ -95,9 +101,9 @@ export const OrderPage: FC = observer(() => {
             <>
               <div className={cnOrderPage('Top')}>
                 <OrderStatus order={order} />
-                <OrderPayment order={order} />
+                <OrderPayment order={order} warning={getInvoiceWarning(scenario)} />
               </div>
-              <OrderStages current={order.stage} />
+              <OrderStages order={order} />
               <OrderItems order={order} />
               <Payer payer={order.payer} />
             </>

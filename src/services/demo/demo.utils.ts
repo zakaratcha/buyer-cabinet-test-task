@@ -1,38 +1,52 @@
-import type { Order, OrderData, OrderItem, OrderItemData } from '../order/order.models';
-import { toOrderItem } from '../order/order.utils';
-import { DEFAULT_SCENARIO, DEMO_SCENARIOS, type DemoMatching, type DemoScenario } from './demo.models';
+import type { MatchingStatus, Order, OrderItem } from '../order/order.models';
+import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS, type DemoScenario } from './demo.models';
 
 const SCENARIO_PARAM = 'state';
 
-function applyMatching(data: OrderItemData, matching: DemoMatching): OrderItem {
-  const item = toOrderItem(data);
+function applyMatching(item: OrderItem, matching: MatchingStatus): OrderItem {
   const { id, clientName, quantity, unit } = item;
 
-  if (matching === 'none') {
+  if (matching === 'notStarted') {
     return { id, clientName, quantity, unit, status: 'pending' };
   }
 
-  if (matching === 'closed' && item.status === 'pending') {
+  if (matching === 'done' && item.status === 'pending') {
     return { id, clientName, quantity, unit, status: 'unavailable' };
   }
 
   return item;
 }
 
-/** Сценарий меняет только статусы. Товары, цены и реквизиты всегда из учебных данных. */
-export function applyScenario(data: OrderData, scenario: DemoScenario): Order {
+/** Сценарий меняет только статусы. Товары, цены, счёт и реквизиты всегда из учебных данных. */
+export function applyScenario(order: Order, scenario: DemoScenario): Order {
+  const { matching, paymentStatus, shipping } = scenario;
+
   return {
-    number: data.number,
-    stage: scenario.stage,
-    paymentStatus: scenario.paymentStatus,
-    payer: data.payer,
-    invoice: data.invoice,
-    items: data.items.map(item => applyMatching(item, scenario.matching))
+    ...order,
+    matching,
+    paymentStatus,
+    shipping,
+    invoice: paymentStatus === 'notIssued' ? undefined : order.invoice,
+    items: order.items.map(item => applyMatching(item, matching))
   };
 }
 
 export function findScenario(id: string | null): DemoScenario {
   return DEMO_SCENARIOS.find(scenario => scenario.id === id) ?? DEFAULT_SCENARIO;
+}
+
+/** Соседнее состояние того же пути. Между путями перехода нет: там оплата «откатилась» бы назад. */
+export function getSiblingScenario(id: string, offset: -1 | 1): DemoScenario | undefined {
+  const scenarios = DEMO_PATHS.find(path => path.scenarios.some(scenario => scenario.id === id))?.scenarios ?? [];
+
+  return scenarios[scenarios.findIndex(scenario => scenario.id === id) + offset];
+}
+
+/** Учебный PDF один. Предупреждаем, когда его текст расходится с выбранным состоянием. */
+export function getInvoiceWarning(scenario: DemoScenario): string | undefined {
+  const same = scenario.paymentStatus === 'awaiting' && scenario.matching === 'inProgress';
+
+  return same ? undefined : 'В прототипе PDF один на все состояния: в нём счёт не оплачен, а позиция 10 ещё в подборе.';
 }
 
 export function getScenarioFromSearch(search: string): DemoScenario {

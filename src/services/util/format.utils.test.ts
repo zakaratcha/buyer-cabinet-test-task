@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney, formatPositions, formatShippingEta } from './format.utils';
+import { formatMoney, formatPositions, formatProductName, formatShippingEta } from './format.utils';
 
 const normalize = (value: string): string => value.replaceAll(/\s/g, ' ');
 
@@ -24,6 +24,12 @@ describe('форматирование', () => {
     expect(normalize(formatPositions(1, 'genitive'))).toBe('1 позиции');
     expect(normalize(formatPositions(21, 'accusative'))).toBe('21 позицию');
     expect(normalize(formatPositions(3, 'genitive'))).toBe('3 позиций');
+  });
+
+  it('размер не отрывается от единицы измерения', () => {
+    expect(formatProductName('Труба SN4 Ду110, 3 м')).toBe('Труба SN4 Ду110, 3\u00A0м');
+    expect(formatProductName('Труба DN110, 3000 мм')).toBe('Труба DN110, 3000\u00A0мм');
+    expect(formatProductName('Комплект 2 муфты')).toBe('Комплект 2 муфты');
   });
 
   it('срок отгрузки: диапазон через тире', () => {

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/materials/invoice-demo.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"invoice-DEMO-853933.pdf\"; filename*=UTF-8''%D0%A1%D1%87%D1%91%D1%82%20DEMO-853933.pdf"
+        }
+      ]
+    }
+  ]
+}

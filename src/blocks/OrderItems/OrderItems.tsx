@@ -3,9 +3,9 @@ import './OrderItems.scss';
 import { cn } from '@bem-react/classname';
 import type { FC } from 'react';
 
-import type { Order, UnpricedItem } from '../../services/order/order.models';
+import type { Offer, Order, UnpricedItem } from '../../services/order/order.models';
 import { summarizeItems } from '../../services/order/order.utils';
-import { formatMoney, formatPositions, formatShippingEta } from '../../services/util/format.utils';
+import { formatMoney, formatPositions, formatProductName, formatShippingEta } from '../../services/util/format.utils';
 
 const cnOrderItems = cn('OrderItems');
 
@@ -14,13 +14,21 @@ const UNPRICED_TEXTS: Record<UnpricedItem['status'], { readonly title: string; r
   unavailable: { title: 'Не удалось подобрать', text: 'В счёт и итог не входит' }
 };
 
+function getShippingText(offer: Offer, shipped: boolean): string {
+  if (shipped) {
+    return 'Отгружено';
+  }
+
+  return offer.shippingEta === undefined ? 'Уточняем' : formatShippingEta(offer.shippingEta);
+}
+
 type OrderItemsProps = {
   readonly order: Order;
 };
 
 /** Роли указаны явно: на телефоне строки становятся карточками, и без ролей браузер перестаёт считать их таблицей. */
 export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
-  const { items, stage } = order;
+  const { invoice, items, shipping } = order;
   const { matchedCount, pendingItems, totalCount, totalKopecks } = summarizeItems(items);
 
   return (
@@ -72,15 +80,15 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
               <td className={cnOrderItems('Cell', { id: true })} role='cell'>
                 {item.id}
               </td>
-              <td className={cnOrderItems('Cell', { request: true })} role='cell'>
+              <th className={cnOrderItems('Cell', { request: true })} role='rowheader' scope='row'>
                 <span className={cnOrderItems('Label')}>Вы просили</span>
-                {item.clientName}
-              </td>
+                {formatProductName(item.clientName)}
+              </th>
               <td className={cnOrderItems('Cell', { offer: true })} role='cell'>
                 <span className={cnOrderItems('Label')}>Предлагаем</span>
                 {item.status === 'matched' ? (
                   <>
-                    <span className={cnOrderItems('Offer')}>{item.offer.name}</span>
+                    <span className={cnOrderItems('Offer')}>{formatProductName(item.offer.name)}</span>
                     <span className={cnOrderItems('Hint')}>Артикул {item.offer.sku}</span>
                   </>
                 ) : (
@@ -105,9 +113,7 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                   </td>
                   <td className={cnOrderItems('Cell', { shipping: true })} role='cell'>
                     <span className={cnOrderItems('Label')}>Срок отгрузки</span>
-                    {stage === 'shipped' && 'Отгружено'}
-                    {stage !== 'shipped' &&
-                      (item.offer.shippingEta === undefined ? 'Уточняем' : formatShippingEta(item.offer.shippingEta))}
+                    {getShippingText(item.offer, shipping === 'shipped' && invoice?.itemIds.includes(item.id) === true)}
                   </td>
                 </>
               ) : (

@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import rawOrder from '../../../public/materials/order.json';
-import { DEFAULT_SCENARIO, DEMO_SCENARIOS } from '../demo/demo.models';
-import { applyScenario, findScenario, getScenarioFromSearch, getScenarioSearch } from '../demo/demo.utils';
-import type { OrderData } from './order.models';
+import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS } from '../demo/demo.models';
+import {
+  applyScenario,
+  findScenario,
+  getScenarioFromSearch,
+  getScenarioSearch,
+  getSiblingScenario
+} from '../demo/demo.utils';
+import type { Order, OrderData } from './order.models';
 import { isOrderData } from './order.typeguards';
-import { summarizeItems } from './order.utils';
+import { summarizeItems, toOrder } from './order.utils';
+import { getOrderStages } from './orderStages.utils';
 import { describeOrder } from './orderStatus.utils';
+
+const PAYMENT_ORDER = ['notIssued', 'awaiting', 'paid'];
 
 function getData(): OrderData {
   const data: unknown = rawOrder;
@@ -15,6 +24,16 @@ function getData(): OrderData {
   }
 
   return data;
+}
+
+function getOrder(scenarioId: string): Order {
+  return applyScenario(toOrder(getData()), findScenario(scenarioId));
+}
+
+function getProgress(scenarioId: string): readonly string[] {
+  return getOrderStages(getOrder(scenarioId)).map(({ progress, itemCount }) =>
+    itemCount === undefined ? progress : `${progress} ${itemCount}`
+  );
 }
 
 describe('учебные данные', () => {
@@ -26,16 +45,21 @@ describe('учебные данные', () => {
     }
   });
 
-  it('итог по 9 подобранным позициям равен 131 786 ₽', () => {
-    const summary = summarizeItems(applyScenario(getData(), DEFAULT_SCENARIO).items);
+  it('итог по 9 подобранным позициям равен 131 786 ₽ и сумме счёта', () => {
+    const order = toOrder(getData());
+    const summary = summarizeItems(order.items);
 
     expect(summary.totalKopecks).toBe(13_178_600);
-    expect(summary.totalKopecks).toBe(getData().totalKopecks);
-    expect(summary.matchedCount).toBe(9);
+    expect(order.invoice?.totalKopecks).toBe(13_178_600);
+    expect(order.invoice?.itemIds).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(summary.pendingItems.map(item => item.id)).toEqual([10]);
   });
 
-  it('позиция без цены у подобранного товара не проходит проверку формата', () => {
+  it('основное состояние совпадает с учебными данными', () => {
+    expect(getOrder(DEFAULT_SCENARIO.id)).toEqual(toOrder(getData()));
+  });
+
+  it('подобранная позиция без цены не проходит проверку формата', () => {
     const [first, ...rest] = getData().items;
 
     expect(isOrderData({ ...getData(), items: [{ ...first, unitPriceKopecks: null }, ...rest] })).toBe(false);
@@ -43,25 +67,35 @@ describe('учебные данные', () => {
 });
 
 describe('сценарии демонстрации', () => {
-  it('до подбора нет ни одной цены', () => {
-    const summary = summarizeItems(applyScenario(getData(), findScenario('received')).items);
+  it('до подбора нет ни цен, ни счёта', () => {
+    const order = getOrder('received');
 
-    expect(summary.matchedCount).toBe(0);
-    expect(summary.pendingItems).toHaveLength(10);
+    expect(summarizeItems(order.items).matchedCount).toBe(0);
+    expect(order.invoice).toBeUndefined();
   });
 
   it('после завершения подбора позиций в ожидании нет, а итог прежний', () => {
-    const summary = summarizeItems(applyScenario(getData(), findScenario('matched')).items);
+    const summary = summarizeItems(getOrder('matched').items);
 
     expect(summary.pendingItems).toHaveLength(0);
     expect(summary.unavailableItems.map(item => item.id)).toEqual([10]);
     expect(summary.totalKopecks).toBe(13_178_600);
   });
 
-  it.each(DEMO_SCENARIOS)('$id: действие требуется, только когда счёт ждёт оплаты', scenario => {
-    const status = describeOrder(applyScenario(getData(), scenario));
+  it.each(DEMO_PATHS)('$title: оплата не откатывается назад', ({ scenarios }) => {
+    const steps = scenarios.map(scenario => PAYMENT_ORDER.indexOf(scenario.paymentStatus));
 
-    expect(status.action !== undefined).toBe(scenario.paymentStatus === 'awaiting');
+    expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+  });
+
+  it('стрелки не переводят из одного пути в другой', () => {
+    expect(getSiblingScenario('shipped', 1)).toBeUndefined();
+    expect(getSiblingScenario('matched', -1)).toBeUndefined();
+    expect(getSiblingScenario('received', 1)).toBe(DEFAULT_SCENARIO);
+  });
+
+  it.each(DEMO_SCENARIOS)('$id: действие требуется, только когда счёт ждёт оплаты', scenario => {
+    expect(describeOrder(getOrder(scenario.id)).action !== undefined).toBe(scenario.paymentStatus === 'awaiting');
   });
 
   it.each(DEMO_SCENARIOS)('$id: восстанавливается из адреса', scenario => {
@@ -70,5 +104,19 @@ describe('сценарии демонстрации', () => {
 
   it('неизвестное состояние в адресе открывает основное', () => {
     expect(getScenarioFromSearch('?state=unknown')).toBe(DEFAULT_SCENARIO);
+  });
+});
+
+describe('шкала обработки', () => {
+  it.each([
+    ['received', ['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming']],
+    ['matching', ['done', 'current', 'upcoming', 'upcoming', 'upcoming']],
+    ['matching-paid', ['done', 'current 1', 'upcoming', 'current 9', 'upcoming']],
+    ['matching-shipped', ['done', 'current 1', 'upcoming', 'done 9', 'done 9']],
+    ['matched', ['done', 'done', 'current', 'upcoming', 'upcoming']],
+    ['preparing', ['done', 'done', 'done', 'current', 'upcoming']],
+    ['shipped', ['done', 'done', 'done', 'done', 'done']]
+  ])('%s', (id, expected) => {
+    expect(getProgress(id)).toEqual(expected);
   });
 });

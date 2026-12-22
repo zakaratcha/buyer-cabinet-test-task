@@ -155,7 +155,11 @@
     &_request {
       width: 24%;
 
+      text-align: left;
+
       color: var(--color-text-muted);
+
+      font-weight: 400;
 
       @media (width <= 900px) {
         grid-area: request;

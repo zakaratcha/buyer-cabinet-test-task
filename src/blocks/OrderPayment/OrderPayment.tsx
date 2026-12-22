@@ -18,12 +18,13 @@ const STATUS_TITLES: Record<PaymentStatus, string> = {
 
 type OrderPaymentProps = {
   readonly order: Order;
+  /** Чем содержимое PDF отличается от страницы. */
+  readonly warning?: string;
 };
 
-export const OrderPayment: FC<OrderPaymentProps> = ({ order }) => {
+export const OrderPayment: FC<OrderPaymentProps> = ({ order, warning }) => {
   const { invoice, paymentStatus } = order;
-  const { matchedCount, pendingItems, totalCount, totalKopecks } = summarizeItems(order.items);
-  const issued = paymentStatus !== 'notIssued';
+  const { pendingItems, totalCount } = summarizeItems(order.items);
 
   return (
     <section aria-labelledby='payment-title' className={cnOrderPayment()}>
@@ -33,11 +34,11 @@ export const OrderPayment: FC<OrderPaymentProps> = ({ order }) => {
         </h2>
         <span className={cnOrderPayment('Status', { [paymentStatus]: true })}>{STATUS_TITLES[paymentStatus]}</span>
       </div>
-      {issued && (
+      {invoice !== undefined && (
         <>
-          <p className={cnOrderPayment('Total')}>{formatMoney(totalKopecks)}</p>
+          <p className={cnOrderPayment('Total')}>{formatMoney(invoice.totalKopecks)}</p>
           <p className={cnOrderPayment('Basis')}>
-            Счёт {invoice.number} на {formatPositions(matchedCount, 'accusative')} из {totalCount}
+            Счёт {invoice.number} на {formatPositions(invoice.itemIds.length, 'accusative')} из {totalCount}
           </p>
           {pendingItems.length > 0 && (
             <p className={cnOrderPayment('Pending')}>
@@ -48,10 +49,12 @@ export const OrderPayment: FC<OrderPaymentProps> = ({ order }) => {
           <Button className={cnOrderPayment('Download')} download={`Счёт ${invoice.number}.pdf`} href={invoice.url}>
             Скачать счёт, PDF
           </Button>
-          <p className={cnOrderPayment('Note')}>{invoice.note}</p>
+          <p className={cnOrderPayment('Note')}>
+            {invoice.note} {warning}
+          </p>
         </>
       )}
-      {!issued && (
+      {invoice === undefined && (
         <p className={cnOrderPayment('Basis')}>
           Сумма появится, когда подберём товары. Тогда же здесь можно будет скачать счёт.
         </p>

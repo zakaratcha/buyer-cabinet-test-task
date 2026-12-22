@@ -34,6 +34,7 @@ export function isOrderData(value: unknown): value is OrderData {
   return (
     isRecord(value) &&
     typeof value.number === 'string' &&
+    (value.paymentStatus === 'unpaid' || value.paymentStatus === 'paid') &&
     typeof value.totalKopecks === 'number' &&
     hasStrings(value.payer, ['name', 'inn', 'kpp', 'address', 'email', 'note']) &&
     hasStrings(value.invoice, ['number', 'url', 'note']) &&
