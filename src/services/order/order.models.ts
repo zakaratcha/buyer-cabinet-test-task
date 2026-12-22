@@ -36,8 +36,15 @@ export type OrderData = {
   readonly items: readonly OrderItemData[];
 };
 
+/**
+ * Оплата и отгрузка идут по счёту. Собирать начинаем только после оплаты, поэтому `preparing` и `shipped` означают
+ * оплаченный счёт, а сочетание «отгружен, но не оплачен» записать нельзя.
+ */
+export type InvoiceStatus = 'awaiting' | 'preparing' | 'shipped';
+
 /** Счёт хранит свою сумму и состав: если в заявке что-то изменится, выставленный счёт останется прежним. */
 export type Invoice = InvoiceData & {
+  readonly status: InvoiceStatus;
   readonly totalKopecks: number;
   readonly itemIds: readonly number[];
 };
@@ -49,6 +56,7 @@ export type Offer = {
   readonly unitPriceKopecks: number;
   readonly lineTotalKopecks: number;
   readonly shippingEta?: string;
+  readonly note?: string;
 };
 
 type OrderItemBase = {
@@ -65,24 +73,14 @@ export type UnpricedItem = OrderItemBase & { readonly status: 'pending' | 'unava
 
 export type OrderItem = MatchedItem | UnpricedItem;
 
-/**
- * Подбор, оплата и отгрузка идут независимо: оплаченные товары можно отгружать, пока остальные ещё подбираются.
- * Этапы на шкале вычисляются из этих трёх значений.
- */
 export type MatchingStatus = 'notStarted' | 'inProgress' | 'done';
-
-export type PaymentStatus = 'notIssued' | 'awaiting' | 'paid';
-
-export type ShippingStatus = 'notStarted' | 'preparing' | 'shipped';
 
 export type Order = {
   readonly number: string;
   readonly matching: MatchingStatus;
-  readonly paymentStatus: PaymentStatus;
-  readonly shipping: ShippingStatus;
   readonly payer: Payer;
-  /** Нет значения — счёт ещё не выставлен. */
-  readonly invoice?: Invoice;
+  /** Подобранное можно оплатить сразу. На то, что нашли позже, выставляется следующий счёт. */
+  readonly invoices: readonly Invoice[];
   readonly items: readonly OrderItem[];
 };
 

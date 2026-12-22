@@ -23,4 +23,13 @@
   &:hover {
     background-color: var(--color-accent-hover);
   }
+
+  &_secondary {
+    color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+
+    &:hover {
+      color: #fff;
+    }
+  }
 }

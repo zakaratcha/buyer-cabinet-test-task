@@ -297,6 +297,14 @@
     font-size: var(--font-size-sm);
   }
 
+  &-OfferNote {
+    display: block;
+
+    color: var(--color-pending);
+
+    font-size: var(--font-size-sm);
+  }
+
   &-Unpriced {
     font-weight: 600;
 

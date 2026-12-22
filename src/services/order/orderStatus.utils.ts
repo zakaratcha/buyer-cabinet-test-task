@@ -1,8 +1,9 @@
 import { formatPositions, pluralize } from '../util/format.utils';
-import type { Order, OrderStatusText, OrderSummary } from './order.models';
+import type { Invoice, Order, OrderStatusText, OrderSummary } from './order.models';
 import { summarizeItems } from './order.utils';
 
 const PAY_ACTION = 'Проверьте подобранные товары, скачайте счёт и оплатите его.';
+const PAY_NEXT_ACTION = 'Проверьте новое предложение, скачайте второй счёт и оплатите его.';
 
 function describePending(count: number): string {
   return count === 1 ? 'Для одной позиции ещё ищем товар.' : `Ещё подбираем ${formatPositions(count, 'accusative')}.`;
@@ -10,11 +11,12 @@ function describePending(count: number): string {
 
 function describeMatching(order: Order, summary: OrderSummary): OrderStatusText {
   const { matchedCount, pendingItems, totalCount } = summary;
-  const invoiced = formatPositions(order.invoice?.itemIds.length ?? 0, 'accusative');
+  const invoice = order.invoices.at(-1);
+  const invoiced = formatPositions(invoice?.itemIds.length ?? 0, 'accusative');
   const pending = describePending(pendingItems.length);
   const next = 'Если найдём товар, покажем цену и подготовим отдельный счёт. Если не найдём, сообщим здесь.';
 
-  if (order.shipping === 'shipped') {
+  if (invoice?.status === 'shipped') {
     return {
       title: `Отгрузили ${invoiced}, подбор продолжается`,
       description: `Все оплаченные товары отгружены. ${pending}`,
@@ -22,7 +24,7 @@ function describeMatching(order: Order, summary: OrderSummary): OrderStatusText 
     };
   }
 
-  if (order.paymentStatus === 'paid') {
+  if (invoice?.status === 'preparing') {
     return {
       title: `Оплата получена, собираем ${invoiced}`,
       description: `Отгрузим их в указанные сроки. ${pending} Оплаченные товары этого не ждут.`,
@@ -30,7 +32,7 @@ function describeMatching(order: Order, summary: OrderSummary): OrderStatusText 
     };
   }
 
-  if (order.paymentStatus === 'awaiting') {
+  if (invoice?.status === 'awaiting') {
     return {
       title: `Подобрали ${matchedCount} из ${formatPositions(totalCount, 'genitive')}`,
       description: `${pending} Подобранное можно оплатить сейчас, ждать остальное не нужно.`,
@@ -61,33 +63,52 @@ function describeMissingAction(count: number): string {
   return `${missing} можно купить отдельно или заказать новой заявкой.`;
 }
 
+/** Всё найдено, но часть товаров — позже остальных: на них выставлен ещё один счёт. */
+function describeNextInvoice(invoice: Invoice, missing: string): OrderStatusText {
+  const invoiced = formatPositions(invoice.itemIds.length, 'accusative');
+
+  return {
+    title: 'Нашли оставшийся товар, второй счёт ждёт оплаты',
+    description: `Выставили отдельный счёт на ${invoiced}. Первый счёт оплачен и не изменился. ${missing}`,
+    next: 'После оплаты соберём и отгрузим новый товар. На этом заявка будет выполнена.',
+    action: PAY_NEXT_ACTION
+  };
+}
+
 function describeMatched(order: Order, summary: OrderSummary): OrderStatusText {
-  const invoiced = formatPositions(order.invoice?.itemIds.length ?? 0, 'accusative');
+  const { invoices } = order;
   const missingCount = summary.unavailableItems.length;
   const missing = describeMissing(missingCount);
+  const awaiting = invoices.find(invoice => invoice.status === 'awaiting');
+  const invoicedCount = invoices.reduce((count, invoice) => count + invoice.itemIds.length, 0);
 
-  if (order.shipping === 'shipped') {
-    return {
-      title: 'Заказ отгружен',
-      description: `Отгрузили ${invoiced}. ${missing} Заявка выполнена.`,
-      next: missingCount > 0 ? describeMissingAction(missingCount) : 'Больше шагов нет. Заявка и счёт останутся здесь.'
-    };
+  if (awaiting !== undefined) {
+    return invoices.length > 1
+      ? describeNextInvoice(awaiting, missing)
+      : {
+          title: 'Подбор завершён, счёт ждёт оплаты',
+          description: `${missing} Сумма окончательная.`,
+          next: 'После оплаты соберём товары и отгрузим их в указанные сроки.',
+          action: PAY_ACTION
+        };
   }
 
-  if (order.paymentStatus === 'paid') {
+  const preparing = invoices.filter(invoice => invoice.status === 'preparing');
+  if (preparing.length > 0) {
+    const count = preparing.reduce((sum, invoice) => sum + invoice.itemIds.length, 0);
+
     return {
       title: 'Готовим заказ к отгрузке',
-      description: `Оплата получена, собираем ${invoiced}. ${missing}`,
+      description: `Оплата получена, собираем ${formatPositions(count, 'accusative')}. ${missing}`,
       next: 'Отгрузим товары. Срок каждой позиции указан в списке ниже.'
     };
   }
 
-  if (order.paymentStatus === 'awaiting') {
+  if (invoices.length > 0) {
     return {
-      title: 'Подбор завершён, счёт ждёт оплаты',
-      description: `${missing} Сумма окончательная.`,
-      next: 'После оплаты соберём товары и отгрузим их в указанные сроки.',
-      action: PAY_ACTION
+      title: 'Заказ отгружен',
+      description: `Отгрузили ${formatPositions(invoicedCount, 'accusative')}. ${missing} Заявка выполнена.`,
+      next: missingCount > 0 ? describeMissingAction(missingCount) : 'Больше шагов нет. Заявка и счета останутся здесь.'
     };
   }
 

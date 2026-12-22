@@ -1,4 +1,5 @@
 import type {
+  Invoice,
   MatchedItem,
   MatchingStatus,
   Order,
@@ -6,7 +7,6 @@ import type {
   OrderItem,
   OrderItemData,
   OrderSummary,
-  PaymentStatus,
   UnpricedItem
 } from './order.models';
 
@@ -50,7 +50,8 @@ export function summarizeItems(items: readonly OrderItem[]): OrderSummary {
   };
 }
 
-function getMatchingStatus({ matchedCount, pendingItems }: OrderSummary): MatchingStatus {
+export function getMatchingStatus(items: readonly OrderItem[]): MatchingStatus {
+  const { matchedCount, pendingItems } = summarizeItems(items);
   if (pendingItems.length === 0) {
     return 'done';
   }
@@ -58,24 +59,22 @@ function getMatchingStatus({ matchedCount, pendingItems }: OrderSummary): Matchi
   return matchedCount > 0 ? 'inProgress' : 'notStarted';
 }
 
-const PAYMENT_STATUSES: Record<OrderData['paymentStatus'], PaymentStatus> = {
-  unpaid: 'awaiting',
-  paid: 'paid'
-};
-
 /** Переводит данные учётной системы в заявку для покупателя. Отгрузки в учебных данных нет. */
 export function toOrder(data: OrderData): Order {
   const items = data.items.map(toOrderItem);
   const itemIds = items.filter(item => item.status === 'matched').map(item => item.id);
-  const issued = itemIds.length > 0;
+  const invoice: Invoice = {
+    ...data.invoice,
+    status: data.paymentStatus === 'paid' ? 'preparing' : 'awaiting',
+    totalKopecks: data.totalKopecks,
+    itemIds
+  };
 
   return {
     number: data.number,
-    matching: getMatchingStatus(summarizeItems(items)),
-    paymentStatus: issued ? PAYMENT_STATUSES[data.paymentStatus] : 'notIssued',
-    shipping: 'notStarted',
+    matching: getMatchingStatus(items),
     payer: data.payer,
-    invoice: issued ? { ...data.invoice, totalKopecks: data.totalKopecks, itemIds } : undefined,
+    invoices: itemIds.length > 0 ? [invoice] : [],
     items
   };
 }

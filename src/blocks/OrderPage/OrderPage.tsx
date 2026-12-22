@@ -4,12 +4,7 @@ import { cn } from '@bem-react/classname';
 import { type FC, useCallback, useEffect, useState } from 'react';
 
 import type { DemoScenario } from '../../services/demo/demo.models';
-import {
-  applyScenario,
-  getInvoiceWarning,
-  getScenarioFromSearch,
-  getScenarioSearch
-} from '../../services/demo/demo.utils';
+import { applyScenario, getScenarioFromSearch, getScenarioSearch } from '../../services/demo/demo.utils';
 import type { Order } from '../../services/order/order.models';
 import { loadOrder } from '../../services/order/order.service';
 import { Button } from '../Button/Button';
@@ -67,7 +62,7 @@ export const OrderPage: FC = () => {
             <>
               <div className={cnOrderPage('Top')}>
                 <OrderStatus order={order} />
-                <OrderPayment order={order} warning={getInvoiceWarning(scenario)} />
+                <OrderPayment order={order} />
               </div>
               <OrderStages order={order} />
               <OrderItems order={order} />

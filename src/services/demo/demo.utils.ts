@@ -1,34 +1,65 @@
-import type { MatchingStatus, Order, OrderItem } from '../order/order.models';
-import { DEFAULT_SCENARIO, DEMO_PATHS, DEMO_SCENARIOS, type DemoPath, type DemoScenario } from './demo.models';
+import type { Invoice, Order, OrderItem } from '../order/order.models';
+import { getMatchingStatus } from '../order/order.utils';
+import {
+  DEFAULT_SCENARIO,
+  DEMO_INVOICE,
+  DEMO_OFFER,
+  DEMO_PATHS,
+  DEMO_SCENARIOS,
+  type DemoMatching,
+  type DemoPath,
+  type DemoScenario
+} from './demo.models';
 
 const SCENARIO_PARAM = 'state';
+const INVOICE_WARNING =
+  'В прототипе этот PDF один на все состояния: в нём счёт не оплачен, а позиция 10 ещё в подборе.';
 
-function applyMatching(item: OrderItem, matching: MatchingStatus): OrderItem {
+function applyMatching(item: OrderItem, matching: DemoMatching): OrderItem {
   const { id, clientName, quantity, unit } = item;
+  const base = { id, clientName, quantity, unit };
 
   if (matching === 'notStarted') {
-    return { id, clientName, quantity, unit, status: 'pending' };
+    return { ...base, status: 'pending' };
   }
 
-  if (matching === 'done' && item.status === 'pending') {
-    return { id, clientName, quantity, unit, status: 'unavailable' };
+  if (item.status !== 'pending' || matching === 'pending') {
+    return item;
   }
 
-  return item;
+  return matching === 'found' ? { ...base, status: 'matched', offer: DEMO_OFFER } : { ...base, status: 'unavailable' };
 }
 
-/** Сценарий меняет только статусы. Товары, цены, счёт и реквизиты всегда из учебных данных. */
-export function applyScenario(order: Order, scenario: DemoScenario): Order {
-  const { matching, paymentStatus, shipping } = scenario;
+/** Учебный PDF не меняется. Предупреждаем, когда его текст расходится с выбранным состоянием. */
+function getInvoiceNote(note: string, scenario: DemoScenario): string {
+  return scenario === DEFAULT_SCENARIO ? note : `${note} ${INVOICE_WARNING}`;
+}
 
-  return {
-    ...order,
-    matching,
-    paymentStatus,
-    shipping,
-    invoice: paymentStatus === 'notIssued' ? undefined : order.invoice,
-    items: order.items.map(item => applyMatching(item, matching))
-  };
+function getInvoices(order: Order, scenario: DemoScenario): readonly Invoice[] {
+  const [firstStatus, secondStatus] = scenario.invoices;
+  if (firstStatus === undefined) {
+    return [];
+  }
+
+  const invoices = order.invoices.map(invoice => ({
+    ...invoice,
+    status: firstStatus,
+    note: getInvoiceNote(invoice.note, scenario)
+  }));
+  if (secondStatus === undefined) {
+    return invoices;
+  }
+
+  const itemIds = order.items.filter(item => item.status === 'pending').map(item => item.id);
+
+  return [...invoices, { ...DEMO_INVOICE, status: secondStatus, totalKopecks: DEMO_OFFER.lineTotalKopecks, itemIds }];
+}
+
+/** Сценарий меняет статусы. Всё остальное из учебных данных, кроме предложения и счёта на десятую позицию. */
+export function applyScenario(order: Order, scenario: DemoScenario): Order {
+  const items = order.items.map(item => applyMatching(item, scenario.matching));
+
+  return { ...order, items, matching: getMatchingStatus(items), invoices: getInvoices(order, scenario) };
 }
 
 export function findScenario(id: string | null): DemoScenario {
@@ -54,13 +85,6 @@ export function getPathOptions(path: DemoPath): readonly DemoOption[] {
   return path.scenarios
     .map((scenario, index) => ({ scenario, position: index + 1 }))
     .filter(({ scenario }) => !previousPaths.some(({ scenarios }) => scenarios.includes(scenario)));
-}
-
-/** Учебный PDF один. Предупреждаем, когда его текст расходится с выбранным состоянием. */
-export function getInvoiceWarning(scenario: DemoScenario): string | undefined {
-  const same = scenario.paymentStatus === 'awaiting' && scenario.matching === 'inProgress';
-
-  return same ? undefined : 'В прототипе PDF один на все состояния: в нём счёт не оплачен, а позиция 10 ещё в подборе.';
 }
 
 export function getScenarioFromSearch(search: string): DemoScenario {

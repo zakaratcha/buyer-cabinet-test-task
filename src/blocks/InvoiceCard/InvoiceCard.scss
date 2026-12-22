@@ -1,0 +1,89 @@
+.InvoiceCard {
+  padding: var(--space-xl);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+
+  &-Header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm);
+
+    margin-bottom: var(--space-lg);
+  }
+
+  &-Title {
+    margin: 0;
+
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  &-Status {
+    padding: var(--space-xs) var(--space-md);
+
+    color: var(--color-text-muted);
+    border-radius: 999px;
+    background-color: var(--color-bg);
+
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+
+    &_awaiting {
+      color: var(--color-pending);
+      background-color: var(--color-pending-subtle);
+    }
+
+    &_preparing,
+    &_shipped {
+      color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+    }
+  }
+
+  &-Total {
+    margin: 0;
+
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+
+    font-size: min(2.125rem, 13vw);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+
+  &-Basis {
+    margin: var(--space-xs) 0 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Pending {
+    margin: var(--space-lg) 0 0;
+    padding: var(--space-md);
+
+    color: var(--color-pending);
+    border-radius: var(--radius-md);
+    background-color: var(--color-pending-subtle);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Download {
+    width: 100%;
+    margin-top: var(--space-lg);
+  }
+
+  &-Note {
+    margin: var(--space-md) 0 0;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+}

@@ -53,6 +53,18 @@
     margin: var(--space-xs) 0 0;
   }
 
+  &-Contact {
+    margin: var(--space-sm) 0 0;
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Link {
+    color: var(--color-accent);
+
+    overflow-wrap: anywhere;
+  }
+
   &-Step_active &-StepText {
     font-weight: 600;
   }

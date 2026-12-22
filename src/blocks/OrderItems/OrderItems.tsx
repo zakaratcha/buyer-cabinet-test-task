@@ -32,14 +32,26 @@ function getShippingText(offer: Offer, shipped: boolean): string {
   return offer.shippingEta === undefined ? 'Уточняем' : formatShippingEta(offer.shippingEta);
 }
 
+function describeTotal({ invoices, items }: Order): string {
+  const { pendingItems } = summarizeItems(items);
+  if (pendingItems.length > 0) {
+    return `Это ещё не итог всей заявки: ${formatPositions(pendingItems.length)} в подборе. Если найдём товар, сумма вырастет.`;
+  }
+
+  const sums = invoices.length > 1 ? ` Счета: ${invoices.map(i => formatMoney(i.totalKopecks)).join(' + ')}.` : '';
+
+  return `Подбор завершён, сумма окончательная.${sums}`;
+}
+
 type OrderItemsProps = {
   readonly order: Order;
 };
 
 /** Роли указаны явно: на телефоне строки становятся карточками, и без ролей браузер перестаёт считать их таблицей. */
 export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
-  const { invoice, items, matching, shipping } = order;
-  const { matchedCount, pendingItems, totalCount, totalKopecks } = summarizeItems(items);
+  const { invoices, items, matching } = order;
+  const shippedIds = new Set(invoices.filter(({ status }) => status === 'shipped').flatMap(({ itemIds }) => itemIds));
+  const { matchedCount, totalCount, totalKopecks } = summarizeItems(items);
 
   return (
     <section aria-labelledby='items-title' className={cnOrderItems()}>
@@ -102,6 +114,9 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                   <>
                     <span className={cnOrderItems('Offer')}>{formatProductName(item.offer.name)}</span>
                     <span className={cnOrderItems('Hint')}>Артикул {item.offer.sku}</span>
+                    {item.offer.note !== undefined && (
+                      <span className={cnOrderItems('OfferNote')}>{item.offer.note}</span>
+                    )}
                   </>
                 ) : (
                   <span className={cnOrderItems('Unpriced', { [getUnpricedState(item, matching)]: true })}>
@@ -125,7 +140,7 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
                   </td>
                   <td className={cnOrderItems('Cell', { shipping: true })} role='cell'>
                     <span className={cnOrderItems('Label')}>Отгрузка</span>
-                    {getShippingText(item.offer, shipping === 'shipped' && invoice?.itemIds.includes(item.id) === true)}
+                    {getShippingText(item.offer, shippedIds.has(item.id))}
                   </td>
                 </>
               ) : (
@@ -139,11 +154,7 @@ export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
       </table>
       {matchedCount > 0 && (
         <div className={cnOrderItems('Footer')}>
-          <p className={cnOrderItems('Explanation')}>
-            {pendingItems.length > 0
-              ? `Это ещё не итог всей заявки: ${formatPositions(pendingItems.length)} в подборе. Если найдём товар, сумма вырастет.`
-              : 'Подбор завершён, сумма окончательная.'}
-          </p>
+          <p className={cnOrderItems('Explanation')}>{describeTotal(order)}</p>
           <p className={cnOrderItems('Total')}>
             <span className={cnOrderItems('TotalLabel')}>Итого за {formatPositions(matchedCount, 'accusative')}</span>
             <strong className={cnOrderItems('TotalValue')}>{formatMoney(totalKopecks)}</strong>

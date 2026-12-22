@@ -9,6 +9,15 @@
           "value": "attachment; filename=\"invoice-DEMO-853933.pdf\"; filename*=UTF-8''%D0%A1%D1%87%D1%91%D1%82%20DEMO-853933.pdf"
         }
       ]
+    },
+    {
+      "source": "/demo/invoice-demo-2.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"invoice-DEMO-853933-2.pdf\"; filename*=UTF-8''%D0%A1%D1%87%D1%91%D1%82%20DEMO-853933-2.pdf"
+        }
+      ]
     }
   ]
 }
