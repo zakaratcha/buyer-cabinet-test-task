@@ -31,9 +31,9 @@ function getOrder(scenarioId: string): Order {
   return applyScenario(toOrder(getData()), findScenario(scenarioId));
 }
 
-function getProgress(scenarioId: string): readonly string[] {
-  return getOrderStages(getOrder(scenarioId)).map(({ progress, itemCount }) =>
-    itemCount === undefined ? progress : `${progress} ${itemCount}`
+function getStages(scenarioId: string): readonly string[] {
+  return getOrderStages(getOrder(scenarioId)).map(({ share, note }) =>
+    `${Math.round(share * 100)}% ${note}`.replaceAll('\u00A0', ' ')
   );
 }
 
@@ -136,14 +136,20 @@ describe('сценарии демонстрации', () => {
 
 describe('шкала обработки', () => {
   it.each([
-    ['received', ['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming']],
-    ['matching', ['done', 'current', 'upcoming', 'upcoming', 'upcoming']],
-    ['matching-paid', ['done', 'current 1', 'upcoming', 'current 9', 'upcoming']],
-    ['matching-shipped', ['done', 'current 1', 'upcoming', 'done 9', 'done 9']],
-    ['matched', ['done', 'done', 'done', 'upcoming', 'upcoming']],
-    ['preparing', ['done', 'done', 'done', 'current', 'upcoming']],
-    ['shipped', ['done', 'done', 'done', 'done', 'done']]
+    ['received', ['100% Сейчас: 10 позиций', '0% Впереди', '0% Впереди', '0% Впереди']],
+    ['matching', ['100% 10 позиций', '90% Сейчас: 9 из 10, одну ищем', '0% Впереди', '0% Впереди']],
+    ['matching-paid', ['100% 10 позиций', '90% Сейчас: 9 из 10, одну ищем', '45% Сейчас: 9 позиций', '0% Впереди']],
+    ['matching-shipped', ['100% 10 позиций', '90% Сейчас: 9 из 10, одну ищем', '90% 9 из 10', '90% 9 из 10']],
+    ['matched', ['100% 10 позиций', '100% Нашли 9 из 10', '0% Впереди', '0% Впереди']],
+    ['preparing', ['100% 10 позиций', '100% Нашли 9 из 10', '50% Сейчас: 9 позиций', '0% Впереди']],
+    ['shipped', ['100% 10 позиций', '100% Нашли 9 из 10', '100% 9 позиций', '100% 9 позиций']]
   ])('%s', (id, expected) => {
-    expect(getProgress(id)).toEqual(expected);
+    expect(getStages(id)).toEqual(expected);
+  });
+
+  it.each(DEMO_SCENARIOS)('$id: следующий этап заполнен не больше предыдущего', ({ id }) => {
+    const shares = getOrderStages(getOrder(id)).map(({ share }) => share);
+
+    expect(shares).toEqual(shares.toSorted((a, b) => b - a));
   });
 });

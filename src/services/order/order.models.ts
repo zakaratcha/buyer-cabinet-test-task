@@ -86,15 +86,16 @@ export type Order = {
   readonly items: readonly OrderItem[];
 };
 
-export type ProcessingStage = 'received' | 'matching' | 'matched' | 'preparing' | 'shipped';
+export type ProcessingStage = 'received' | 'matching' | 'preparing' | 'shipping';
 
 export type StageProgress = 'done' | 'current' | 'upcoming';
 
 export type OrderStage = {
   readonly id: ProcessingStage;
   readonly progress: StageProgress;
-  /** Сколько позиций на этапе. Указываем, только когда товары одной заявки находятся на разных этапах. */
-  readonly itemCount?: number;
+  /** Какая доля позиций прошла этап, от 0 до 1. У следующего этапа она не больше, чем у предыдущего. */
+  readonly share: number;
+  readonly note: string;
 };
 
 export type OrderSummary = {

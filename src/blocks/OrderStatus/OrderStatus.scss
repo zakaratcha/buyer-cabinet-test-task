@@ -15,7 +15,7 @@
     letter-spacing: -0.02em;
     text-wrap: balance;
 
-    font-size: var(--font-size-xl);
+    font-size: min(var(--font-size-xl), 11vw);
     font-weight: 650;
     line-height: 1.15;
   }

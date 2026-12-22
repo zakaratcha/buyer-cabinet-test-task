@@ -1,32 +1,22 @@
 import './OrderStages.scss';
 
 import { cn } from '@bem-react/classname';
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 
-import type { Order, OrderStage, ProcessingStage, StageProgress } from '../../services/order/order.models';
+import type { Order, OrderStage, ProcessingStage } from '../../services/order/order.models';
 import { getOrderStages } from '../../services/order/orderStages.utils';
-import { formatPositions } from '../../services/util/format.utils';
 
 const cnOrderStages = cn('OrderStages');
 
 const STAGE_TITLES: Record<ProcessingStage, string> = {
   received: 'Заявка принята',
-  matching: 'Подбираем товары',
-  matched: 'Подбор завершён',
-  preparing: 'Готовим к отгрузке',
-  shipped: 'Отгружено'
+  matching: 'Подбор',
+  preparing: 'Сборка',
+  shipping: 'Отгрузка'
 };
 
-const PROGRESS_TITLES: Record<StageProgress, string> = {
-  done: 'Пройдено',
-  current: 'Сейчас',
-  upcoming: 'Впереди'
-};
-
-function getProgressText({ progress, itemCount }: OrderStage): string {
-  const title = PROGRESS_TITLES[progress];
-
-  return itemCount === undefined || progress === 'upcoming' ? title : `${title}: ${formatPositions(itemCount)}`;
+function getStageStyle({ share }: OrderStage): CSSProperties {
+  return { '--stage-share': `${share * 100}%` } as CSSProperties;
 }
 
 type OrderStagesProps = {
@@ -49,9 +39,10 @@ export const OrderStages: FC<OrderStagesProps> = ({ order }) => {
             aria-current={single && stage.progress === 'current' ? 'step' : undefined}
             className={cnOrderStages('Stage', { [stage.progress]: true })}
             key={stage.id}
+            style={getStageStyle(stage)}
           >
             <span className={cnOrderStages('Name')}>{STAGE_TITLES[stage.id]}</span>
-            <span className={cnOrderStages('Progress')}>{getProgressText(stage)}</span>
+            <span className={cnOrderStages('Progress')}>{stage.note}</span>
           </li>
         ))}
       </ol>

@@ -11,7 +11,7 @@
   &-List {
     display: grid;
     gap: var(--space-sm);
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 
     margin: 0;
     padding: 0;
@@ -24,7 +24,7 @@
     }
   }
 
-  // Полоса этапа: сверху на компьютере, слева на телефоне.
+  // Полоса этапа: сверху на компьютере, слева на телефоне. Закрашена доля позиций, прошедших этап (`--stage-share`).
   &-Stage {
     display: flex;
     flex-direction: column;
@@ -32,12 +32,14 @@
     padding-top: var(--space-md);
 
     color: var(--color-text-muted);
-    background: linear-gradient(var(--stage-direction), var(--stage-start) 50%, var(--stage-end) 50%) top left / 100%
-      5px no-repeat;
+    background: linear-gradient(
+        var(--stage-direction),
+        var(--color-accent) var(--stage-share),
+        var(--color-border-strong) var(--stage-share)
+      )
+      top left / 100% 5px no-repeat;
 
     --stage-direction: to right;
-    --stage-start: var(--color-border-strong);
-    --stage-end: var(--color-border-strong);
 
     @media (width <= 700px) {
       align-items: baseline;
@@ -52,18 +54,9 @@
       --stage-direction: to bottom;
     }
 
-    &_done {
-      color: var(--color-text);
-
-      --stage-start: var(--color-accent);
-      --stage-end: var(--color-accent);
-    }
-
-    // Закрашена половина полосы: этап начат, но не закончен.
+    &_done,
     &_current {
       color: var(--color-text);
-
-      --stage-start: var(--color-accent);
     }
   }
 
