@@ -1,0 +1,300 @@
+// До 900px каждая строка таблицы становится карточкой.
+.OrderItems {
+  overflow: hidden;
+
+  margin-bottom: var(--space-2xl);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+
+  &-Header,
+  &-Footer {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-xl);
+
+    padding: var(--space-xl);
+
+    @media (width <= 900px) {
+      padding: var(--space-lg);
+    }
+  }
+
+  &-Title {
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+    font-weight: 650;
+  }
+
+  &-Count,
+  &-Explanation {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    @media (width <= 900px) {
+      display: block;
+    }
+  }
+
+  &-Head {
+    @media (width <= 900px) {
+      position: absolute;
+
+      overflow: hidden;
+
+      width: 1px;
+      height: 1px;
+
+      clip-path: inset(50%);
+    }
+  }
+
+  &-HeadCell {
+    padding: 0 var(--space-md) var(--space-sm);
+
+    text-align: left;
+    white-space: nowrap;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+
+    &_number {
+      text-align: right;
+    }
+
+    &:first-child {
+      padding-left: var(--space-xl);
+    }
+
+    &:last-child {
+      padding-right: var(--space-xl);
+    }
+  }
+
+  &-Body {
+    @media (width <= 900px) {
+      display: block;
+    }
+  }
+
+  &-Row {
+    border-top: 1px solid var(--color-border);
+
+    @media (width <= 900px) {
+      display: grid;
+      gap: var(--space-md) var(--space-sm);
+      grid-template-columns: 1.5em 1fr 1fr auto;
+      grid-template-areas:
+        'id request request request'
+        'id offer offer offer'
+        'id quantity price sum'
+        'id shipping shipping shipping';
+
+      padding: var(--space-lg);
+    }
+
+    // Выделяем то, что отстало от остальных. Пока не подобрано ничего, выделять нечего.
+    &_highlighted {
+      background-color: var(--color-pending-subtle);
+    }
+
+    &_unavailable {
+      background-color: var(--color-bg);
+    }
+
+    &_pending,
+    &_unavailable {
+      @media (width <= 900px) {
+        grid-template-areas:
+          'id request request request'
+          'id offer offer offer'
+          'id explanation explanation explanation'
+          'id quantity quantity quantity';
+      }
+    }
+  }
+
+  &-Cell {
+    padding: var(--space-md);
+
+    vertical-align: top;
+
+    overflow-wrap: anywhere;
+
+    @media (width <= 900px) {
+      padding: 0;
+    }
+
+    &_id {
+      padding-left: var(--space-xl);
+
+      white-space: nowrap;
+
+      color: var(--color-text-muted);
+
+      @media (width <= 900px) {
+        grid-area: id;
+
+        padding-left: 0;
+      }
+    }
+
+    &_request {
+      width: 24%;
+
+      color: var(--color-text-muted);
+
+      @media (width <= 900px) {
+        grid-area: request;
+
+        width: auto;
+      }
+    }
+
+    &_offer {
+      width: 32%;
+
+      @media (width <= 900px) {
+        grid-area: offer;
+
+        width: auto;
+      }
+    }
+
+    &_number {
+      text-align: right;
+      white-space: nowrap;
+
+      font-variant-numeric: tabular-nums;
+
+      @media (width <= 900px) {
+        text-align: left;
+      }
+    }
+
+    &_quantity {
+      @media (width <= 900px) {
+        grid-area: quantity;
+      }
+    }
+
+    &_price {
+      @media (width <= 900px) {
+        grid-area: price;
+      }
+    }
+
+    &_sum {
+      font-weight: 650;
+
+      @media (width <= 900px) {
+        grid-area: sum;
+
+        text-align: right;
+      }
+    }
+
+    &_shipping {
+      width: 15%;
+      padding-right: var(--space-xl);
+
+      font-size: var(--font-size-sm);
+
+      @media (width <= 900px) {
+        grid-area: shipping;
+
+        width: auto;
+        padding-right: 0;
+
+        font-size: inherit;
+      }
+    }
+
+    &_explanation {
+      padding-right: var(--space-xl);
+
+      color: var(--color-text-muted);
+
+      font-size: var(--font-size-sm);
+
+      @media (width <= 900px) {
+        grid-area: explanation;
+
+        padding-right: 0;
+      }
+    }
+  }
+
+  &-Label {
+    display: none;
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+
+    @media (width <= 900px) {
+      display: block;
+    }
+  }
+
+  &-Offer {
+    display: block;
+
+    font-weight: 600;
+  }
+
+  &-Hint {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Unpriced {
+    font-weight: 600;
+
+    &_pending {
+      color: var(--color-pending);
+    }
+  }
+
+  &-Footer {
+    border-top: 1px solid var(--color-border);
+  }
+
+  &-Explanation {
+    flex: 1 1 260px;
+
+    max-width: 56ch;
+    margin: 0;
+  }
+
+  &-Total {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+
+    margin: 0;
+  }
+
+  &-TotalValue {
+    white-space: nowrap;
+
+    font-size: 1.5rem;
+    font-weight: 650;
+  }
+}

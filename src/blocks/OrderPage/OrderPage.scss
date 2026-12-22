@@ -1,0 +1,20 @@
+.OrderPage {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--space-lg) var(--space-2xl);
+
+  &-Top {
+    display: grid;
+    align-items: start;
+    gap: var(--space-xl) var(--space-2xl);
+    grid-template-columns: minmax(0, 1fr) 360px;
+
+    padding: var(--space-2xl) 0;
+
+    @media (width <= 900px) {
+      grid-template-columns: minmax(0, 1fr);
+
+      padding: var(--space-xl) 0;
+    }
+  }
+}

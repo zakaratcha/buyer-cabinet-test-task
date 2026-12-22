@@ -1,0 +1,36 @@
+.Payer {
+  &-Title {
+    margin: 0 0 var(--space-xs);
+
+    font-size: var(--font-size-lg);
+    font-weight: 650;
+  }
+
+  &-Note {
+    margin: 0 0 var(--space-lg);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg) var(--space-2xl);
+
+    margin: 0;
+  }
+
+  &-Name {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Value {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+  }
+}

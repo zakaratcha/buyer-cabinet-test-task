@@ -1,0 +1,26 @@
+.Button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 48px;
+  padding: var(--space-sm) var(--space-xl);
+
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  text-align: center;
+  text-decoration: none;
+
+  color: #fff;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--color-accent-hover);
+  }
+}

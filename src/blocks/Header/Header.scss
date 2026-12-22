@@ -1,0 +1,21 @@
+.Header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+
+  padding: var(--space-lg) 0;
+
+  border-bottom: 1px solid var(--color-border);
+
+  &-Company {
+    font-weight: 700;
+  }
+
+  &-Title {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+}

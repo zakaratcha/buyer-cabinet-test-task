@@ -1,0 +1,137 @@
+import './OrderItems.scss';
+
+import { cn } from '@bem-react/classname';
+import type { FC } from 'react';
+
+import type { Order, UnpricedItem } from '../../services/order/order.models';
+import { summarizeItems } from '../../services/order/order.utils';
+import { formatMoney, formatPositions, formatShippingEta } from '../../services/util/format.utils';
+
+const cnOrderItems = cn('OrderItems');
+
+const UNPRICED_TEXTS: Record<UnpricedItem['status'], { readonly title: string; readonly text: string }> = {
+  pending: { title: 'Подбираем товар', text: 'Цена и срок появятся, когда найдём подходящий вариант' },
+  unavailable: { title: 'Не удалось подобрать', text: 'В счёт и итог не входит' }
+};
+
+type OrderItemsProps = {
+  readonly order: Order;
+};
+
+/** Роли указаны явно: на телефоне строки становятся карточками, и без ролей браузер перестаёт считать их таблицей. */
+export const OrderItems: FC<OrderItemsProps> = ({ order }) => {
+  const { items, stage } = order;
+  const { matchedCount, pendingItems, totalCount, totalKopecks } = summarizeItems(items);
+
+  return (
+    <section aria-labelledby='items-title' className={cnOrderItems()}>
+      <div className={cnOrderItems('Header')}>
+        <h2 className={cnOrderItems('Title')} id='items-title'>
+          Товары
+        </h2>
+        <span className={cnOrderItems('Count')}>
+          Подобрано {matchedCount} из {totalCount}
+        </span>
+      </div>
+      <table aria-labelledby='items-title' className={cnOrderItems('Table')} role='table'>
+        <thead className={cnOrderItems('Head')} role='rowgroup'>
+          <tr role='row'>
+            <th className={cnOrderItems('HeadCell')} role='columnheader' scope='col'>
+              №
+            </th>
+            <th className={cnOrderItems('HeadCell')} role='columnheader' scope='col'>
+              Вы просили
+            </th>
+            <th className={cnOrderItems('HeadCell')} role='columnheader' scope='col'>
+              Предлагаем
+            </th>
+            <th className={cnOrderItems('HeadCell', { number: true })} role='columnheader' scope='col'>
+              Кол-во
+            </th>
+            <th className={cnOrderItems('HeadCell', { number: true })} role='columnheader' scope='col'>
+              Цена
+            </th>
+            <th className={cnOrderItems('HeadCell', { number: true })} role='columnheader' scope='col'>
+              Сумма
+            </th>
+            <th className={cnOrderItems('HeadCell')} role='columnheader' scope='col'>
+              Срок отгрузки
+            </th>
+          </tr>
+        </thead>
+        <tbody className={cnOrderItems('Body')} role='rowgroup'>
+          {items.map(item => (
+            <tr
+              className={cnOrderItems('Row', {
+                [item.status]: true,
+                highlighted: item.status === 'pending' && matchedCount > 0
+              })}
+              key={item.id}
+              role='row'
+            >
+              <td className={cnOrderItems('Cell', { id: true })} role='cell'>
+                {item.id}
+              </td>
+              <td className={cnOrderItems('Cell', { request: true })} role='cell'>
+                <span className={cnOrderItems('Label')}>Вы просили</span>
+                {item.clientName}
+              </td>
+              <td className={cnOrderItems('Cell', { offer: true })} role='cell'>
+                <span className={cnOrderItems('Label')}>Предлагаем</span>
+                {item.status === 'matched' ? (
+                  <>
+                    <span className={cnOrderItems('Offer')}>{item.offer.name}</span>
+                    <span className={cnOrderItems('Hint')}>Артикул {item.offer.sku}</span>
+                  </>
+                ) : (
+                  <span className={cnOrderItems('Unpriced', { [item.status]: true })}>
+                    {UNPRICED_TEXTS[item.status].title}
+                  </span>
+                )}
+              </td>
+              <td className={cnOrderItems('Cell', { number: true, quantity: true })} role='cell'>
+                <span className={cnOrderItems('Label')}>Кол-во</span>
+                {item.quantity}&nbsp;{item.unit}
+              </td>
+              {item.status === 'matched' ? (
+                <>
+                  <td className={cnOrderItems('Cell', { number: true, price: true })} role='cell'>
+                    <span className={cnOrderItems('Label')}>Цена</span>
+                    {formatMoney(item.offer.unitPriceKopecks)}
+                  </td>
+                  <td className={cnOrderItems('Cell', { number: true, sum: true })} role='cell'>
+                    <span className={cnOrderItems('Label')}>Сумма</span>
+                    {formatMoney(item.offer.lineTotalKopecks)}
+                  </td>
+                  <td className={cnOrderItems('Cell', { shipping: true })} role='cell'>
+                    <span className={cnOrderItems('Label')}>Срок отгрузки</span>
+                    {stage === 'shipped' && 'Отгружено'}
+                    {stage !== 'shipped' &&
+                      (item.offer.shippingEta === undefined ? 'Уточняем' : formatShippingEta(item.offer.shippingEta))}
+                  </td>
+                </>
+              ) : (
+                <td className={cnOrderItems('Cell', { explanation: true })} colSpan={3} role='cell'>
+                  {UNPRICED_TEXTS[item.status].text}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {matchedCount > 0 && (
+        <div className={cnOrderItems('Footer')}>
+          <p className={cnOrderItems('Explanation')}>
+            {pendingItems.length > 0
+              ? `Это ещё не итог всей заявки: ${formatPositions(pendingItems.length)} в подборе. Если найдём товар, сумма вырастет.`
+              : 'Подбор завершён, сумма окончательная.'}
+          </p>
+          <p className={cnOrderItems('Total')}>
+            <span className={cnOrderItems('TotalLabel')}>Итого за {formatPositions(matchedCount, 'accusative')}</span>
+            <strong className={cnOrderItems('TotalValue')}>{formatMoney(totalKopecks)}</strong>
+          </p>
+        </div>
+      )}
+    </section>
+  );
+};

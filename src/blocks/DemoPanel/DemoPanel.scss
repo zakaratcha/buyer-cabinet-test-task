@@ -1,0 +1,71 @@
+.DemoPanel {
+  color: #fff;
+  background-color: var(--color-text);
+
+  &-Inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-xl);
+
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: var(--space-sm) var(--space-lg);
+  }
+
+  &-Label {
+    font-size: var(--font-size-sm);
+  }
+
+  &-Controls {
+    display: flex;
+    flex: 0 1 460px;
+    gap: var(--space-xs);
+
+    min-width: 0;
+
+    @media (width <= 800px) {
+      flex-basis: 100%;
+    }
+  }
+
+  &-Select,
+  &-Step {
+    min-height: var(--tap-target);
+
+    cursor: pointer;
+
+    color: inherit;
+    border: 1px solid #5b6865;
+    border-radius: var(--radius-md);
+    background-color: #26322f;
+
+    font: inherit;
+
+    &:focus-visible {
+      outline-color: #fff;
+    }
+  }
+
+  &-Select {
+    flex: 1;
+
+    min-width: 0;
+    padding: 0 var(--space-md);
+
+    text-overflow: ellipsis;
+  }
+
+  &-Step {
+    flex: none;
+
+    width: var(--tap-target);
+
+    &:disabled {
+      cursor: default;
+
+      opacity: 0.4;
+    }
+  }
+}

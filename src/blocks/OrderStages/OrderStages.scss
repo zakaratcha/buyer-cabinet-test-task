@@ -1,0 +1,89 @@
+.OrderStages {
+  margin-bottom: var(--space-2xl);
+
+  &-Title {
+    margin: 0 0 var(--space-lg);
+
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  &-List {
+    display: grid;
+    gap: var(--space-sm);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+
+    @media (width <= 700px) {
+      gap: var(--space-xs);
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Полоса этапа: сверху на компьютере, слева на телефоне.
+  &-Stage {
+    display: flex;
+    flex-direction: column;
+
+    padding-top: var(--space-md);
+
+    color: var(--color-text-muted);
+    background: linear-gradient(var(--stage-direction), var(--stage-start) 50%, var(--stage-end) 50%) top left / 100%
+      5px no-repeat;
+
+    --stage-direction: to right;
+    --stage-start: var(--color-border-strong);
+    --stage-end: var(--color-border-strong);
+
+    @media (width <= 700px) {
+      align-items: baseline;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: var(--space-md);
+
+      padding: var(--space-sm) 0 var(--space-sm) var(--space-lg);
+
+      background-size: 5px 100%;
+
+      --stage-direction: to bottom;
+    }
+
+    &_done {
+      color: var(--color-text);
+
+      --stage-start: var(--color-accent);
+      --stage-end: var(--color-accent);
+    }
+
+    // Закрашена половина полосы: этап начат, но не закончен.
+    &_current {
+      color: var(--color-text);
+
+      --stage-start: var(--color-accent);
+    }
+  }
+
+  &-Name {
+    font-weight: 500;
+  }
+
+  &-Stage_current &-Name {
+    font-weight: 700;
+  }
+
+  &-Progress {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-Stage_current &-Progress {
+    color: var(--color-accent);
+
+    font-weight: 600;
+  }
+}

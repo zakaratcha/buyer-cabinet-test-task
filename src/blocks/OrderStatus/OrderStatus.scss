@@ -1,0 +1,59 @@
+.OrderStatus {
+  &-Number {
+    margin: 0 0 var(--space-md);
+
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-md);
+    font-weight: 500;
+  }
+
+  &-Title {
+    max-width: 20em;
+    margin: 0 0 var(--space-md);
+
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+
+    font-size: var(--font-size-xl);
+    font-weight: 650;
+    line-height: 1.15;
+  }
+
+  &-Description {
+    max-width: 58ch;
+    margin: 0 0 var(--space-xl);
+  }
+
+  &-Steps {
+    display: grid;
+    gap: var(--space-lg) var(--space-xl);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+
+    margin: 0;
+  }
+
+  &-Step {
+    padding-left: var(--space-md);
+
+    border-left: 3px solid var(--color-border-strong);
+
+    &_active {
+      border-left-color: var(--color-accent);
+    }
+  }
+
+  &-StepTitle {
+    color: var(--color-text-muted);
+
+    font-size: var(--font-size-sm);
+  }
+
+  &-StepText {
+    margin: var(--space-xs) 0 0;
+  }
+
+  &-Step_active &-StepText {
+    font-weight: 600;
+  }
+}
