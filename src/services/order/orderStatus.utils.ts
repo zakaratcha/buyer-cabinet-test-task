@@ -77,7 +77,7 @@ function describeMatched(order: Order, summary: OrderSummary): OrderStatusText {
   if (order.paymentStatus === 'paid') {
     return {
       title: 'Готовим заказ к отгрузке',
-      description: `Оплата получена, собираем ${invoiced}.`,
+      description: `Оплата получена, собираем ${invoiced}. ${missing}`,
       next: 'Отгрузим товары. Срок каждой позиции указан в списке ниже.'
     };
   }

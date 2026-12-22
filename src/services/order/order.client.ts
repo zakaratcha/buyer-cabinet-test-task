@@ -1,4 +1,4 @@
-/** Прототип читает статический файл. С настоящим API поменяется только этот адрес. */
+/** Прототип читает статический файл. С настоящим API поменяются этот адрес и преобразование в `order.utils.ts`. */
 const ORDER_URL = '/materials/order.json';
 
 export async function fetchOrder(signal: AbortSignal): Promise<unknown> {
