@@ -1,13 +1,11 @@
 import './OrderPage.scss';
 
 import { cn } from '@bem-react/classname';
-import { observer, useLocalObservable } from 'mobx-react-lite';
-import { type FC, useCallback, useEffect } from 'react';
+import { type FC, useCallback, useEffect, useState } from 'react';
 
 import type { DemoScenario } from '../../services/demo/demo.models';
 import {
   applyScenario,
-  findScenario,
   getInvoiceWarning,
   getScenarioFromSearch,
   getScenarioSearch
@@ -26,70 +24,38 @@ import { Payer } from '../Payer/Payer';
 
 const cnOrderPage = cn('OrderPage');
 
-type OrderPageState = {
-  data?: Order;
-  failed: boolean;
-  attempt: number;
-  scenarioId: string;
-  readonly scenario: DemoScenario;
-  readonly order?: Order;
-  setData(data: Order): void;
-  setFailed(): void;
-  retry(): void;
-  setScenario(scenario: DemoScenario): void;
-};
+export const OrderPage: FC = () => {
+  const [data, setData] = useState<Order>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [scenario, setScenario] = useState(() => getScenarioFromSearch(globalThis.location.search));
 
-export const OrderPage: FC = observer(() => {
-  const state = useLocalObservable<OrderPageState>(() => ({
-    data: undefined,
-    failed: false,
-    attempt: 0,
-    scenarioId: getScenarioFromSearch(globalThis.location.search).id,
-    get scenario() {
-      return findScenario(this.scenarioId);
-    },
-    get order() {
-      return this.data && applyScenario(this.data, this.scenario);
-    },
-    setData(data) {
-      this.data = data;
-    },
-    setFailed() {
-      this.failed = true;
-    },
-    retry() {
-      this.failed = false;
-      this.attempt += 1;
-    },
-    setScenario(scenario) {
-      this.scenarioId = scenario.id;
-    }
-  }));
-
-  const { order, failed, attempt, scenario } = state;
+  const order = data && applyScenario(data, scenario);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    loadOrder(controller.signal).then(state.setData, (error: unknown) => {
+    loadOrder(controller.signal).then(setData, (error: unknown) => {
       if (!controller.signal.aborted) {
         console.error(error);
-        state.setFailed();
+        setFailed(true);
       }
     });
 
     return () => {
       controller.abort();
     };
-  }, [state, attempt]);
+  }, [attempt]);
 
-  const handleScenarioChange = useCallback(
-    (value: DemoScenario) => {
-      state.setScenario(value);
-      globalThis.history.replaceState(null, '', getScenarioSearch(value));
-    },
-    [state]
-  );
+  const handleRetry = useCallback(() => {
+    setFailed(false);
+    setAttempt(value => value + 1);
+  }, []);
+
+  const handleScenarioChange = useCallback((value: DemoScenario) => {
+    setScenario(value);
+    globalThis.history.replaceState(null, '', getScenarioSearch(value));
+  }, []);
 
   return (
     <>
@@ -112,11 +78,11 @@ export const OrderPage: FC = observer(() => {
           {failed && (
             <Notice role='alert'>
               Не получилось загрузить заявку. Проверьте интернет и попробуйте ещё раз.
-              <Button onClick={state.retry}>Загрузить снова</Button>
+              <Button onClick={handleRetry}>Загрузить снова</Button>
             </Notice>
           )}
         </main>
       </div>
     </>
   );
-});
+};
