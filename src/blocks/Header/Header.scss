@@ -2,7 +2,6 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  justify-content: space-between;
   gap: var(--space-xs) var(--space-lg);
 
   padding: var(--space-lg) 0;
@@ -17,5 +16,21 @@
     color: var(--color-text-muted);
 
     font-size: var(--font-size-sm);
+  }
+
+  &-Contact {
+    margin-left: auto;
+
+    font-size: var(--font-size-sm);
+
+    @media (width < 600px) {
+      margin-left: 0;
+    }
+  }
+
+  &-Link {
+    color: var(--color-accent);
+
+    overflow-wrap: anywhere;
   }
 }

@@ -33,7 +33,7 @@ export const InvoiceCard: FC<InvoiceCardProps> = ({ title, invoice, totalCount, 
           {title}
         </h2>
         <span className={cnInvoiceCard('Status', invoice && { [invoice.status]: true })}>
-          {invoice === undefined ? 'Счёт готовится' : STATUS_TITLES[invoice.status]}
+          {invoice === undefined ? 'Счёта пока нет' : STATUS_TITLES[invoice.status]}
         </span>
       </div>
       {invoice === undefined ? (
