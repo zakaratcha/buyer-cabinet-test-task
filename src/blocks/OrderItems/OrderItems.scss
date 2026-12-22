@@ -1,4 +1,5 @@
 // До 900px каждая строка таблицы становится карточкой.
+// Если карточка уже 17em (маленький экран или крупный шрифт), количество, цена и сумма встают друг под другом.
 .OrderItems {
   overflow: hidden;
 
@@ -7,6 +8,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+
+  container-type: inline-size;
 
   &-Header,
   &-Footer {
@@ -104,6 +107,17 @@
         'id shipping shipping shipping';
 
       padding: var(--space-lg);
+
+      @container (width < 17em) {
+        grid-template-columns: 1.5em minmax(0, 1fr);
+        grid-template-areas:
+          'id request'
+          'id offer'
+          'id quantity'
+          'id price'
+          'id sum'
+          'id shipping';
+      }
     }
 
     // Выделяем то, что отстало от остальных. Пока не подобрано ничего, выделять нечего.
@@ -123,6 +137,14 @@
           'id offer offer offer'
           'id explanation explanation explanation'
           'id quantity quantity quantity';
+
+        @container (width < 17em) {
+          grid-template-areas:
+            'id request'
+            'id offer'
+            'id explanation'
+            'id quantity';
+        }
       }
     }
   }
@@ -208,6 +230,10 @@
         grid-area: sum;
 
         text-align: right;
+
+        @container (width < 17em) {
+          text-align: left;
+        }
       }
     }
 

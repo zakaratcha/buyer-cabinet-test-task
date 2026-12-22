@@ -68,6 +68,12 @@ describe('учебные данные', () => {
     expect(order.paymentStatus).toBe('notIssued');
   });
 
+  it('ссылка на счёт ведёт на PDF из папки public', () => {
+    const files = Object.keys(import.meta.glob('/public/materials/*.pdf'));
+
+    expect(files).toContain(`/public${getData().invoice.url}`);
+  });
+
   it('подобранная позиция без цены не проходит проверку формата', () => {
     const [first, ...rest] = getData().items;
 

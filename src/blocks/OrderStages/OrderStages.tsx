@@ -33,22 +33,28 @@ type OrderStagesProps = {
   readonly order: Order;
 };
 
-export const OrderStages: FC<OrderStagesProps> = ({ order }) => (
-  <section aria-labelledby='stages-title' className={cnOrderStages()}>
-    <h2 className={cnOrderStages('Title')} id='stages-title'>
-      Обработка заявки
-    </h2>
-    <ol className={cnOrderStages('List')}>
-      {getOrderStages(order).map(stage => (
-        <li
-          aria-current={stage.progress === 'current' ? 'step' : undefined}
-          className={cnOrderStages('Stage', { [stage.progress]: true })}
-          key={stage.id}
-        >
-          <span className={cnOrderStages('Name')}>{STAGE_TITLES[stage.id]}</span>
-          <span className={cnOrderStages('Progress')}>{getProgressText(stage)}</span>
-        </li>
-      ))}
-    </ol>
-  </section>
-);
+export const OrderStages: FC<OrderStagesProps> = ({ order }) => {
+  const stages = getOrderStages(order);
+  // `aria-current` допустим только у одного элемента набора. Параллельные этапы различаются подписью «Сейчас».
+  const single = stages.filter(stage => stage.progress === 'current').length === 1;
+
+  return (
+    <section aria-labelledby='stages-title' className={cnOrderStages()}>
+      <h2 className={cnOrderStages('Title')} id='stages-title'>
+        Обработка заявки
+      </h2>
+      <ol className={cnOrderStages('List')}>
+        {stages.map(stage => (
+          <li
+            aria-current={single && stage.progress === 'current' ? 'step' : undefined}
+            className={cnOrderStages('Stage', { [stage.progress]: true })}
+            key={stage.id}
+          >
+            <span className={cnOrderStages('Name')}>{STAGE_TITLES[stage.id]}</span>
+            <span className={cnOrderStages('Progress')}>{getProgressText(stage)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};
